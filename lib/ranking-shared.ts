@@ -1,7 +1,7 @@
 import { siteConfig } from '@/lib/config'
 
 // Ranking Solar de TodoEnergías (código compartido cliente/servidor): empresas de energía solar de Argentina ordenadas por visitas.
-// SolarPower es el patrocinador oficial y ocupa siempre el puesto 1 (posicion_fija = 1).
+// SolarPower ocupa siempre el puesto 1 (posicion_fija = 1).
 
 export const RANKING_SIZE = 100
 

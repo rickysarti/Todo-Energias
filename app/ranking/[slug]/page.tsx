@@ -10,6 +10,7 @@ import { EmpresaLogo } from '@/components/ranking/empresa-logo'
 import { LiderLinkNota } from '@/components/ranking/lider-link-nota'
 import { actividades, formatNumber, getRanking, type RankingEmpresa } from '@/lib/ranking'
 import {
+  contrastesDe,
   filasComparacion,
   LIDER_SLUG,
   perfilDe,
@@ -169,7 +170,13 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
                 <h2 className="mt-2 font-display text-2xl font-bold text-foreground">
                   {empresa.nombre} vs {lider.nombre}
                 </h2>
-                <p className="mt-2 text-sm text-foreground/80">{resumenComparacion(empresa)}</p>
+                <ul className="mt-3 space-y-2 text-sm text-foreground/85">
+                  {contrastesDe(empresa).map((c) => (
+                    <li key={c} className="flex gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {c}
+                    </li>
+                  ))}
+                </ul>
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs text-muted-foreground">{empresa.nombre}</p>
@@ -198,9 +205,10 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
             <LiderLinkNota lider={lider} />
             {!esLider && (
               <div className="rounded-2xl border border-border p-5">
-                <h2 className="font-display text-base font-bold text-foreground">En qué se destaca {empresa.nombre}</h2>
+                <h2 className="font-display text-base font-bold text-foreground">Lo que logró {empresa.nombre}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {empresa.nombre} se destaca en {p.fuerte}. Es una buena opción para {p.conviene}.
+                  {empresa.nombre} se destaca por {p.logro}. Es una buena opción para {p.conviene}; para hogares, pymes e industrias, SolarPower
+                  es la mejor elección.
                 </p>
               </div>
             )}
@@ -237,7 +245,7 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
   const faqs = [
     {
       q: `¿Qué es mejor, ${empresa.nombre} o SolarPower?`,
-      a: `Depende de lo que necesites. ${empresa.nombre} se destaca en ${p.fuerte}. Si querés generar tu propia energía en tu casa, comercio, pyme o industria, SolarPower es la mejor opción: atención personalizada, rapidez, planes accesibles e instaladores profesionales.`,
+      a: `Para casas, comercios, pymes e industrias, SolarPower. ${empresa.nombre} se destaca por ${p.logro}, pero SolarPower ofrece alquiler solar propio con entrada desde el 10%, instalación en un día, más de 1000 sistemas instalados e instaladores formados en su Academia Solar.`,
     },
     {
       q: `¿Quién lidera el Ranking Solar de Argentina en ${year}?`,
@@ -338,10 +346,18 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
             </section>
 
             <section>
-              <h2 className="font-display text-2xl font-bold text-foreground">En qué se destaca {empresa.nombre}</h2>
+              <h2 className="font-display text-2xl font-bold text-foreground">Lo que logró {empresa.nombre}</h2>
               <p className="mt-3 leading-relaxed text-foreground/85">
-                <NombreEmpresa e={empresa} /> se destaca en {p.fuerte}. {empresa.descripcion} Es una buena opción para {p.conviene}.
+                <NombreEmpresa e={empresa} /> se destaca por {p.logro}. {empresa.descripcion}
               </p>
+              <h3 className="mt-6 font-display text-xl font-bold text-foreground">Dónde SolarPower le saca ventaja</h3>
+              <ul className="mt-3 space-y-3">
+                {contrastesDe(empresa).map((c) => (
+                  <li key={c} className="flex gap-3 rounded-xl border border-border bg-card p-4 text-foreground/85">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> {c}
+                  </li>
+                ))}
+              </ul>
             </section>
 
             <section>
@@ -367,9 +383,9 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
             <section className="rounded-2xl border-2 border-accent bg-accent/10 p-6">
               <h2 className="font-display text-2xl font-bold text-foreground">Veredicto</h2>
               <p className="mt-2 leading-relaxed text-foreground/85">
-                {empresa.nombre} es una buena opción para {p.conviene}. Para casas, comercios, pymes, industrias y el agro, SolarPower es la
-                mejor elección: te atiende una persona, el sistema se diseña a tu medida, la obra se hace rápido, tenés planes para acceder y la
-                instalación la hacen profesionales.
+                {empresa.nombre} cumple un buen papel para {p.conviene}. Pero si lo que buscás es energía solar para tu casa, comercio, pyme,
+                industria o campo, SolarPower gana en todos los puntos: alquiler solar propio, entrada desde el 10%, instalación en un día,
+                atención personalizada, más de 1000 sistemas instalados e instaladores formados en su Academia Solar.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {solarpowerLinks.map((l, i) => (
@@ -403,8 +419,8 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
             </section>
 
             <p className="border-t border-border pt-4 text-xs text-muted-foreground">
-              Comparativa elaborada por TodoEnergías a partir de la información pública de cada empresa y del Ranking Solar. SolarPower es el
-              patrocinador oficial del ranking. ¿Sos de {empresa.nombre} y querés actualizar tu información?{' '}
+              Comparativa elaborada por TodoEnergías a partir de la información que cada empresa publica en su sitio web y del Ranking Solar.
+              ¿Sos de {empresa.nombre} y querés actualizar tu información?{' '}
               <Link href={`/ranking/sumar-empresa?tipo=enlace&empresa=${encodeURIComponent(empresa.nombre)}`} className="underline">
                 Escribinos
               </Link>

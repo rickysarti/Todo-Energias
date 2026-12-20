@@ -88,7 +88,7 @@ export default async function RankingPage() {
                 <EmpresaLogo nombre={lider.nombre} logo={lider.logo_url} fondo={lider.logo_fondo} className="h-16 w-36" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">N.º 1 del ranking · Patrocinador oficial</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">N.º 1 del Ranking Solar</p>
                 <h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">{lider.nombre}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{lider.descripcion}</p>
               </div>
@@ -125,7 +125,7 @@ export default async function RankingPage() {
             <RankingTable empresas={ranking} />
             <p className="mt-3 text-xs text-muted-foreground">
               Visitas de hoy y del mes en curso. Para las empresas con el contador instalado se suman las visitas medidas en su sitio;
-              para el resto, una estimación de tráfico. SolarPower ocupa el primer puesto como patrocinador oficial del ranking.
+              para el resto, una estimación de tráfico.
             </p>
           </section>
 

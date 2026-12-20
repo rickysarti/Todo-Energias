@@ -96,8 +96,7 @@ export default function PatrocinarPage() {
             <div>
               <h2 className="font-display text-2xl font-bold text-foreground">Pedí una propuesta</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Contanos qué buscás y te enviamos una propuesta con precios y fechas disponibles. El puesto 1 corresponde al patrocinador
-                oficial del ranking.
+                Contanos qué buscás y te enviamos una propuesta con precios y fechas disponibles.
               </p>
             </div>
             <div className="rounded-2xl border border-border bg-card p-5 sm:p-8">

@@ -165,7 +165,7 @@ function Fila({ e, puesto }: { e: RankingEmpresa; puesto: number }) {
             <div className="mt-1 flex flex-wrap gap-1.5">
               {e.patrocinador && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[0.7rem] font-bold text-accent-foreground">
-                  <Crown className="h-3 w-3" /> Patrocinador oficial
+                  <Crown className="h-3 w-3" /> Líder del ranking
                 </span>
               )}
               {e.enlace_activo && (
