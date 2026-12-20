@@ -229,6 +229,8 @@ export default function RootLayout({
       <body className={`${inter.variable} ${montserrat.variable} font-sans antialiased`}>
         {children}
         <Analytics />
+        {/* Visitas: CRM de SolarPower → Herramientas → Análisis de visitas web */}
+        <script async src="https://www.solarpower.com.ar/t.js" data-sitio="todoenergias" />
       </body>
     </html>
   )
