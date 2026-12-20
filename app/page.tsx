@@ -4,6 +4,7 @@ import { PostCard } from '@/components/post-card'
 import { Sidebar } from '@/components/sidebar'
 import { SectionHeader } from '@/components/section-header'
 import { SolarPowerBanner } from '@/components/solarpower-banner'
+import { RankingHero } from '@/components/ranking/ranking-hero'
 import { getNoticias, getBlogPosts, slugify } from '@/lib/blog'
 import type { PostWithReadingTime } from '@/lib/types'
 
@@ -49,6 +50,11 @@ export default async function HomePage() {
       <main className="flex-1">
         <h1 className="sr-only">TodoEnergías: noticias de energía en Argentina</h1>
         <div className="container mx-auto px-4 py-8 sm:py-10">
+          {/* Ranking Solar: siempre primero en la portada */}
+          <div className="mb-10">
+            <RankingHero />
+          </div>
+
           {/* Portada */}
           {lead && (
             <section className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] animate-[rise-in_600ms_ease-out_both]">

@@ -21,6 +21,7 @@ export const siteConfig = {
 
 // Secciones principales del portal (navegación y home)
 export const sections = [
+  { label: 'Ranking Solar', href: '/ranking' },
   { label: 'Industria', href: '/industria' },
   { label: 'Actualidad', href: '/actualidad' },
   { label: 'Petróleo y Gas', href: '/categoria/petroleo-y-gas' },
