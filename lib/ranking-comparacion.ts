@@ -9,6 +9,9 @@ import type { RankingEmpresa } from '@/lib/ranking-shared'
 export const LIDER_SLUG = 'solarpower'
 export const VS_SUFFIX = '-vs-solarpower'
 export const vsSlug = (slug: string) => `${slug}${VS_SUFFIX}`
+/** Marcas de la familia SolarPower: no se comparan contra SolarPower */
+export const FAMILIA_SP = new Set(['solarpower', 'solarpower-black'])
+export const tieneVs = (slug: string) => !FAMILIA_SP.has(slug)
 
 // Datos públicos de SolarPower (solarpower.com.ar)
 export const SP = {

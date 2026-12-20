@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, BadgeCheck, Crown, Link2, Search, Plus } from 'lucide-react'
 import { EmpresaLogo } from '@/components/ranking/empresa-logo'
-import { actividades, formatNumber, RANKING_SIZE, type RankingEmpresa } from '@/lib/ranking-shared'
+import { actividades, formatNumber, muestraEstadisticas, RANKING_SIZE, TEXTO_SIN_ESTADISTICAS, type RankingEmpresa } from '@/lib/ranking-shared'
 import { cn } from '@/lib/utils'
 
 type Orden = 'mes' | 'hoy'
@@ -21,10 +21,12 @@ export function RankingTable({ empresas }: { empresas: RankingEmpresa[] }) {
         (!act || e.actividad === act) &&
         (!term || `${e.nombre} ${e.provincia ?? ''} ${e.dominio ?? ''}`.toLowerCase().includes(term)),
     )
-    // Las posiciones fijas (SolarPower) quedan arriba en cualquier orden
-    const fijas = rows.filter((r) => r.posicion_fija != null)
+    // Sin filtros se respeta el orden del ranking (posiciones fijas incluidas)
+    if (!term && !act && orden === 'mes') return rows
+    // Con filtros, el N.º 1 (SolarPower) queda siempre arriba
+    const fijas = rows.filter((r) => r.posicion_fija === 1)
     const resto = rows
-      .filter((r) => r.posicion_fija == null)
+      .filter((r) => r.posicion_fija !== 1)
       .sort((a, b) => (orden === 'hoy' ? b.visitas_hoy - a.visitas_hoy : b.visitas_mes - a.visitas_mes))
     return [...fijas, ...resto]
   }, [empresas, q, act, orden])
@@ -178,7 +180,7 @@ function Fila({ e, puesto }: { e: RankingEmpresa; puesto: number }) {
                   <BadgeCheck className="h-3 w-3" /> Contador verificado
                 </span>
               )}
-              {!lider && (
+              {!e.slug.startsWith('solarpower') && (
                 <Link
                   href={`/ranking/${e.slug}-vs-solarpower`}
                   className="rounded-full bg-muted px-2 py-0.5 text-[0.7rem] font-semibold text-foreground/80 hover:bg-accent hover:text-accent-foreground"
@@ -198,6 +200,8 @@ function Fila({ e, puesto }: { e: RankingEmpresa; puesto: number }) {
           </div>
         </div>
       </td>
+      {muestraEstadisticas(e) ? (
+        <>
       <td className="ml-12 flex items-baseline gap-1 tabular-nums md:ml-0 md:table-cell md:px-4 md:py-4 md:text-right">
         <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
           <span className="relative flex h-2 w-2" aria-hidden>
@@ -212,6 +216,12 @@ function Fila({ e, puesto }: { e: RankingEmpresa; puesto: number }) {
         <span className={cn('font-display font-extrabold text-foreground', lider ? 'text-xl' : 'text-base')}>{formatNumber(e.visitas_mes)}</span>
         <span className="text-xs text-muted-foreground md:hidden">este mes</span>
       </td>
+        </>
+      ) : (
+        <td colSpan={2} className="ml-12 md:ml-0 md:table-cell md:px-4 md:py-4 md:text-right">
+          <span className="inline-block max-w-[15rem] text-[0.7rem] leading-snug text-muted-foreground">{TEXTO_SIN_ESTADISTICAS}</span>
+        </td>
+      )}
       <td className="hidden text-xs text-muted-foreground lg:table-cell lg:px-4 lg:py-4">
         <span className="block font-medium text-foreground">{e.provincia}</span>
         {actividades[e.actividad] ?? e.actividad}
