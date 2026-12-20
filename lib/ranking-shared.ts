@@ -76,6 +76,13 @@ export function codigoHead(slug: string, estilo: 'posicion' | 'estandar' | 'mini
 <script async src="${siteConfig.url}/api/ranking/contador.js?e=${slug}${extra}"></script>`
 }
 
+/** Del puesto 8 en adelante no se muestran visitas, salvo que la empresa tenga el contador instalado. */
+export const PUESTOS_CON_ESTADISTICAS = 7
+export const TEXTO_SIN_ESTADISTICAS = 'Estadística no vinculada · estimación según posicionamiento en Google'
+export function muestraEstadisticas(e: { posicion: number; contador_activo: boolean }) {
+  return e.posicion <= PUESTOS_CON_ESTADISTICAS || e.contador_activo
+}
+
 export function formatNumber(n: number) {
   return n.toLocaleString('es-AR')
 }

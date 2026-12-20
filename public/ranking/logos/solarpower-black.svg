@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="60" viewBox="0 0 288 60" role="img" aria-label="Black SolarPower">
+  <g transform="translate(6 10) scale(0.0769)">
+    <path d="M39.15 8 A183 183 0 0 0 400.85 8 L331.54 8 A115 115 0 0 1 108.46 8 Z" fill="#ffffff"/>
+    <path d="M27.8 510 A220 220 0 1 1 412.2 510 L311.8 510 A141 141 0 1 0 128.2 510 Z" fill="#ffffff"/>
+  </g>
+  <text x="52" y="36.5" font-family="Montserrat,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="2.7" fill="#ffffff">SOLARPOWER</text>
+  <rect x="214" y="20" width="66" height="20" rx="3" fill="#ffffff"/>
+  <text x="247" y="34.5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#000000">BLACK</text>
+</svg>

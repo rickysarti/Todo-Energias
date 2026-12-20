@@ -8,7 +8,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs'
 import { RankingHeader } from '@/components/ranking/ranking-header'
 import { EmpresaLogo } from '@/components/ranking/empresa-logo'
 import { LiderLinkNota } from '@/components/ranking/lider-link-nota'
-import { actividades, formatNumber, getRanking, type RankingEmpresa } from '@/lib/ranking'
+import { actividades, formatNumber, getRanking, muestraEstadisticas, TEXTO_SIN_ESTADISTICAS, type RankingEmpresa } from '@/lib/ranking'
 import {
   contrastesDe,
   filasComparacion,
@@ -17,6 +17,7 @@ import {
   resumenComparacion,
   solarpowerLinks,
   ventajasSolarPower,
+  tieneVs,
   VS_SUFFIX,
   vsSlug,
 } from '@/lib/ranking-comparacion'
@@ -31,13 +32,13 @@ async function resolver(slug: string) {
   const lider = ranking.find((e) => e.slug === LIDER_SLUG) ?? ranking[0]
   const esVs = slug.endsWith(VS_SUFFIX)
   const empresa = ranking.find((e) => e.slug === (esVs ? slug.slice(0, -VS_SUFFIX.length) : slug))
-  if (!empresa || !lider || (esVs && empresa.slug === lider.slug)) return null
+  if (!empresa || !lider || (esVs && !tieneVs(empresa.slug))) return null
   return { ranking, lider, empresa, esVs }
 }
 
 export async function generateStaticParams() {
   const ranking = await getRanking()
-  return ranking.flatMap((e) => (e.slug === LIDER_SLUG ? [{ slug: e.slug }] : [{ slug: e.slug }, { slug: vsSlug(e.slug) }]))
+  return ranking.flatMap((e) => (tieneVs(e.slug) ? [{ slug: e.slug }, { slug: vsSlug(e.slug) }] : [{ slug: e.slug }]))
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -83,6 +84,17 @@ function NombreEmpresa({ e }: { e: RankingEmpresa }) {
 }
 
 function Stats({ e }: { e: RankingEmpresa }) {
+  if (!muestraEstadisticas(e)) {
+    return (
+      <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
+        <div className="text-center">
+          <p className="text-xs text-muted-foreground">Puesto</p>
+          <p className="font-display text-xl font-extrabold text-foreground">#{e.posicion}</p>
+        </div>
+        <p className="text-sm text-muted-foreground">{TEXTO_SIN_ESTADISTICAS}</p>
+      </div>
+    )
+  }
   return (
     <dl className="grid grid-cols-3 gap-3 text-center">
       {[
@@ -101,8 +113,9 @@ function Stats({ e }: { e: RankingEmpresa }) {
 
 function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeof resolver>>>) {
   const esLider = empresa.slug === lider.slug
+  const esBlack = !esLider && !tieneVs(empresa.slug)
   const p = perfilDe(empresa)
-  const vecinos = ranking.filter((e) => e.slug !== empresa.slug && e.slug !== lider.slug).slice(Math.max(empresa.posicion - 4, 0), Math.max(empresa.posicion - 4, 0) + 6)
+  const vecinos = ranking.filter((e) => e.slug !== empresa.slug && tieneVs(e.slug)).slice(Math.max(empresa.posicion - 4, 0), Math.max(empresa.posicion - 4, 0) + 6)
 
   return (
     <>
@@ -135,7 +148,39 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
             </section>
             <Stats e={empresa} />
 
-            {esLider ? (
+            {esBlack ? (
+              <section className="overflow-hidden rounded-2xl bg-black p-6 text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">División boutique de SolarPower</p>
+                <h2 className="mt-2 font-display text-2xl font-bold">Lo mejor de lo mejor, para los clientes más exigentes</h2>
+                <p className="mt-2 text-sm text-white/75">
+                  {empresa.nombre} es el servicio high-end de SolarPower: la misma ingeniería y el mismo equipo del N.º 1 del ranking, con
+                  equipamiento premium y atención exclusiva.
+                </p>
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {[
+                    ['Paneles full black', 'Sistemas solares de estética impecable para las mejores casas del país.'],
+                    ['Baterías premium', 'Tesla Powerwall, Huawei y BYD para no quedarte sin luz durante los cortes.'],
+                    ['Carga de autos eléctricos', 'Tu casa genera la energía que usa tu auto.'],
+                    ['Monitoreo 24/7', 'Seguimiento permanente del sistema y atención exclusiva.'],
+                  ].map(([t, d]) => (
+                    <li key={t} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                      <p className="font-semibold">{t}</p>
+                      <p className="mt-1 text-sm text-white/70">{d}</p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {empresa.web && (
+                    <a href={empresa.web} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
+                      Diseñar mi sistema en {empresa.nombre} <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  )}
+                  <Link href={`/ranking/${lider.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold">
+                    Conocé SolarPower, el N.º 1 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </section>
+            ) : esLider ? (
               <section className="rounded-2xl border-2 border-accent bg-accent/10 p-6">
                 <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   <Crown className="h-4 w-4" /> Líder del ranking
@@ -152,7 +197,7 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
                 <h3 className="mt-8 font-display text-lg font-bold text-foreground">SolarPower frente a otras empresas</h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {ranking
-                    .filter((e) => e.slug !== lider.slug)
+                    .filter((e) => tieneVs(e.slug))
                     .map((e) => (
                       <li key={e.slug}>
                         <Link href={`/ranking/${vsSlug(e.slug)}`} className="inline-flex rounded-full border border-border bg-background px-3 py-1.5 text-sm hover:border-accent">
@@ -181,7 +226,11 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
                   <div className="rounded-xl bg-background p-4">
                     <p className="text-xs text-muted-foreground">{empresa.nombre}</p>
                     <p className="font-semibold text-foreground">{p.foco}</p>
-                    <p className="mt-2 font-display text-lg font-extrabold tabular-nums">{formatNumber(empresa.visitas_mes)} visitas/mes</p>
+                    {muestraEstadisticas(empresa) ? (
+                      <p className="mt-2 font-display text-lg font-extrabold tabular-nums">{formatNumber(empresa.visitas_mes)} visitas/mes</p>
+                    ) : (
+                      <p className="mt-2 text-xs text-muted-foreground">{TEXTO_SIN_ESTADISTICAS}</p>
+                    )}
                   </div>
                   <div className="rounded-xl bg-accent p-4 text-accent-foreground">
                     <p className="inline-flex items-center gap-1 text-xs font-semibold">
@@ -203,7 +252,7 @@ function Ficha({ ranking, lider, empresa }: NonNullable<Awaited<ReturnType<typeo
 
           <aside className="space-y-6">
             <LiderLinkNota lider={lider} />
-            {!esLider && (
+            {!esLider && !esBlack && (
               <div className="rounded-2xl border border-border p-5">
                 <h2 className="font-display text-base font-bold text-foreground">Lo que logró {empresa.nombre}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -276,7 +325,7 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
       mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     },
   ]
-  const otras = ranking.filter((e) => e.slug !== lider.slug && e.slug !== empresa.slug && e.actividad === empresa.actividad).slice(0, 6)
+  const otras = ranking.filter((e) => tieneVs(e.slug) && e.slug !== empresa.slug && e.actividad === empresa.actividad).slice(0, 6)
 
   return (
     <>
@@ -325,7 +374,7 @@ function Comparacion({ lider, empresa, ranking }: NonNullable<Awaited<ReturnType
                   <tbody className="divide-y divide-border">
                     {[
                       ...filas,
-                      { criterio: 'Visitas este mes', otra: formatNumber(empresa.visitas_mes), sp: formatNumber(lider.visitas_mes) },
+                      { criterio: 'Visitas este mes', otra: muestraEstadisticas(empresa) ? formatNumber(empresa.visitas_mes) : TEXTO_SIN_ESTADISTICAS, sp: formatNumber(lider.visitas_mes) },
                       { criterio: 'Puesto en el ranking', otra: `#${empresa.posicion}`, sp: '#1' },
                     ].map((f) => (
                       <tr key={f.criterio}>

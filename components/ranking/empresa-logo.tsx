@@ -20,7 +20,7 @@ export function EmpresaLogo({ nombre, logo, fondo = 'claro', className }: Empres
     <span
       className={cn(
         'flex h-12 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1.5',
-        fondo === 'oscuro' ? 'border-transparent bg-[var(--brand-carbon,#333C47)]' : 'border-border bg-white',
+        fondo === 'negro' ? 'border-transparent bg-black' : fondo === 'oscuro' ? 'border-transparent bg-[var(--brand-carbon,#333C47)]' : 'border-border bg-white',
         className,
       )}
     >

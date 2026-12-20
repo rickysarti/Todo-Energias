@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: p === '' ? 0.98 : 0.6,
     })),
     ...(await getRanking()).flatMap((e) =>
-      [e.slug, ...(e.slug === 'solarpower' ? [] : [`${e.slug}-vs-solarpower`])].map((s) => ({
+      [e.slug, ...(e.slug.startsWith('solarpower') ? [] : [`${e.slug}-vs-solarpower`])].map((s) => ({
         url: `${siteConfig.url}/ranking/${s}`,
         lastModified: new Date(),
         changeFrequency: 'weekly' as const,
