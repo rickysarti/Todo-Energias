@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getPublishedPosts, getUniqueAuthors, getUniqueCategories, slugify } from '@/lib/blog'
 import { siteConfig } from '@/lib/config'
+import { getRanking } from '@/lib/ranking'
 
 // Force dynamic to always get fresh data from Supabase
 export const revalidate = 3600
@@ -23,6 +24,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 1,
     },
+    ...['', '/participar', '/sumar-empresa', '/patrocinar'].map((p) => ({
+      url: `${siteConfig.url}/ranking${p}`,
+      lastModified: new Date(),
+      changeFrequency: (p === '' ? 'daily' : 'monthly') as 'daily' | 'monthly',
+      priority: p === '' ? 0.98 : 0.6,
+    })),
+    ...(await getRanking()).flatMap((e) =>
+      [e.slug, ...(e.slug === 'solarpower' ? [] : [`${e.slug}-vs-solarpower`])].map((s) => ({
+        url: `${siteConfig.url}/ranking/${s}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly' as const,
+        priority: s.endsWith('-vs-solarpower') ? 0.7 : 0.6,
+      })),
+    ),
     {
       url: `${siteConfig.url}/noticias`,
       lastModified: mostRecentPostDate,

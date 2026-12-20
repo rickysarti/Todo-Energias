@@ -11,6 +11,8 @@ const solarLinks = [
 ]
 
 const siteLinks = [
+  { href: '/ranking', label: 'Ranking Solar de empresas' },
+  { href: '/ranking/participar', label: 'Contador del ranking para tu web' },
   { href: '/noticias', label: 'Archivo completo' },
   { href: '/autores', label: 'Autores' },
   { href: '/sobre', label: 'Quiénes somos' },
